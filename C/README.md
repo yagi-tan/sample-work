@@ -2,19 +2,27 @@ Folders with `bmp280_pio_*` names are implementations for communication between 
 
 # [bmp280_pio_i2c](./bmp280_pio_i2c)
 
-I2C-based interface for Raspberry Pi Pico and BMP280 sensor. Refer to [original example](https://github.com/raspberrypi/pico-examples/tree/master/pio/i2c) for comparison.
+I2C-based interface for Pico and BMP280 sensor. Refer to [original example](https://github.com/raspberrypi/pico-examples/tree/master/pio/i2c) for comparison.
 
 # [bmp280_pio_spi](./bmp280_pio_spi)
 
-4-wire SPI-based interface for Raspberry Pi Pico and BMP280 sensor. Refer to [original example](https://github.com/raspberrypi/pico-examples/tree/master/pio/spi) for comparison.
+4-wire SPI-based interface for Pico and BMP280 sensor. Refer to [original example](https://github.com/raspberrypi/pico-examples/tree/master/pio/spi) for comparison.
 
 # [logic_analyser](./logic_analyser)
 
 Function to sample GPIO pin(s) and record their result to be sent to user later, currently via UART with USB is in progress. Refer to [original example](https://github.com/raspberrypi/pico-examples/tree/master/pio/logic_analyser/logic_analyser.c) for comparison, mostly restructure to make setup (multiple pin groups with different data rate) and transport (data format during transfer) easier.
 
+# [midi_player_device](./midi_player_device)
+
+PWM-based MIDI player, device part. Depends on [usb_base_pico](./usb_base_pico). It currently supports up to 4 MIDI channels, same count as state machines for single Pico PIO block so that all channels can be started at the same time (API to do that across multiple blocks is not available for RP2040). No sync between channels yet (need to add sync points within tone data), which means tone will drift apart over time when there's difference in tone count between channels. It accepts tone data from [midi_player_host](../C++/midi_player_host) via USB. It'll need passive buzzer to generate sound; see [buzzer_pcb](./midi_player_device/buzzer_pcb) folder for example schematic/PCB.
+
 # [rpi4_poweroff](./rpi4_poweroff)
 
 Simple program to power-off Raspberry Pi 4 by monitoring specific pin activation using [libgpiod](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git). Power-off is initiated by press-and-hold push button, connected to pin and 3.3V source, for more than 3 seconds.
+
+# [usb_base_pico](./usb_base_pico)
+
+Base code to support USB operations on Pico. Relies on [TinyUSB](https://github.com/hathach/tinyusb) for USB-related struct/enum definitions. It's written for the purpose of learning USB protocol by controlling low-level Pico registers instead of simply using TinyUSB. Code is structured so that TinyUSB can be used anyway later as another backend.
 
 # [usb_host_low](./usb_host_low)
 

@@ -14,7 +14,7 @@ def get_rf_status
 	rfStatus = `sudo rfkill -n -o ID,SOFT`
 	$info.insert('end', "get_rf_status(): #{rfStatus}")
 	
-	if $?.success? && /^\s*(\d) (\w+)$/.match(rfStatus) && ($1.to_i == 0)
+	if $?.success? && /^\s*(\d+) (\w+)$/.match(rfStatus)
 		case $2
 		when 'blocked' then result = false
 		when 'unblocked' then result = true
@@ -58,9 +58,17 @@ end
 def set_connection(index)
 	result = true
 	
-	status = `sudo dhclient -r wlxaabbccddeeff`						#regardless of connection status
-	if !$?.success?
-		$info.insert('end', "set_connection(): Error releasing DHCP lease.\n")
+	status = `sudo dhcpcd -4 -P wlxaabbccddeeff`					#check if dhcpcd is running
+	if $?.success?
+		if File.exist?(status.strip)								#release fails when dhcpcd not running
+			status = `sudo dhcpcd -4 -k wlxaabbccddeeff`			#regardless of connection status
+			if !$?.success?
+				$info.insert('end', "set_connection(): Error releasing DHCP lease.\n")
+				result = false
+			end
+		end
+	else
+		$info.insert('end', "set_connection(): Error checking DHCP status.\n")
 		result = false
 	end
 	
@@ -96,7 +104,7 @@ def set_connection(index)
 	end
 	
 	if result && (index != $NETWORK_ID[:none])
-		`sudo dhclient -4 wlxaabbccddeeff`								#regardless of connection status
+		`sudo dhcpcd -4 -A wlxaabbccddeeff`							#regardless of connection status
 		if !$?.success?
 			$info.insert('end', "set_connection(): Error obtaining DHCP lease.\n")
 			result = false
@@ -196,11 +204,11 @@ rfStatus = get_rf_status
 if rfStatus == nil
 	hasError = true
 elsif rfStatus
-	$info.insert('end', 'Interface 0 RF already unblocked.\n')
+	$info.insert('end', 'Interface X RF already unblocked.\n')
 else																#if target interface RF is blocked
-	`sudo rfkill unblock 0`
+	`sudo rfkill unblock all`
 	if !$?.success?
-		$info.insert('end', 'Error unblocking interface 0 RF.\n')
+		$info.insert('end', 'Error unblocking interface X RF.\n')
 		hasError = true
 	end
 end
@@ -228,9 +236,9 @@ Tk::Wm::protocol(ROOT, 'WM_DELETE_WINDOW', -> {
 	set_connection($NETWORK_ID[:none])
 
 	if get_rf_status
-		`sudo rfkill block 0`
+		`sudo rfkill block all`
 		if !$?.success?
-			$info.insert('end', 'Error blocking interface 0 RF.\n')
+			$info.insert('end', 'Error blocking interface X RF.\n')
 		end
 	end
 	

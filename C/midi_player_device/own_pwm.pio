@@ -1,0 +1,17 @@
+.program own_pwm
+.side_set 1 opt
+
+get_tone:
+	out x, 32														;duration to X
+	out isr, 32														;frequency to ISR
+
+.wrap_target
+	set pins, 1														;set pin to high
+new_freq:
+	mov y, isr														;copy frequency to Y
+check_dur:
+	jmp x-- check_freq												;continue if duration available
+	jmp get_tone													;duration elapsed, get another tone
+check_freq:
+	jmp y-- check_dur			[7]									;maintain current level
+	jmp pin, new_freq	side 0										;if pin is high, new loop with low level
