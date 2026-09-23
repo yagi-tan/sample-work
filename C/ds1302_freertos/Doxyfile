@@ -1,0 +1,13 @@
+PROJECT_NAME           = "Pico FreeRTOS+DS1302 communications"
+BRIEF_MEMBER_DESC      = NO
+HTML_OUTPUT            = html
+EXTRACT_ALL            = YES
+SHOW_INCLUDE_FILES     = NO
+QUIET                  = YES
+WARN_NO_PARAMDOC       = YES
+INPUT                  = . build/
+FILE_PATTERNS          = *.c, *.h
+RECURSIVE              = NO
+SOURCE_BROWSER         = NO
+VERBATIM_HEADERS       = NO
+GENERATE_LATEX         = NO

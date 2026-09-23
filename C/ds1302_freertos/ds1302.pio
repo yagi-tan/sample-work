@@ -1,0 +1,30 @@
+.program ds1302_read
+.side_set 1
+
+	set x, 7        side 0 [7]										;CE to SCLK setup delay
+cmdloop:
+	out pindirs, 1  side 0 [4]										;Pico write bit
+	jmp x-- cmdloop side 1 [4]										;DS1302 read bit
+
+	set pindirs, 0  side 0											;IO pin to hi-Z
+	out x, 8        side 0
+bitloop:
+	nop             side 0 [4]										;DS1302 write bit
+	in pins, 1      side 0											;Pico read bit, need stable IO
+	jmp x-- bitloop side 1 [4]										;IO pin to hi-Z again
+
+	irq wait 0      side 0											;notify that operation has completed
+.wrap_target
+	nop             side 0 [7]
+;***************************************************************************************
+.program ds1302_write
+.side_set 1
+
+	out x, 8        side 0 [7]										;CE to SCLK setup delay
+bitloop:
+	out pindirs, 1  side 0 [4]										;Pico write bit
+	jmp x-- bitloop side 1 [4]										;DS1302 read bit
+
+	irq wait 0      side 0											;notify that operation has completed
+.wrap_target
+	nop             side 0 [7]

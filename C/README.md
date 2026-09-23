@@ -8,6 +8,10 @@ I2C-based interface for Pico and BMP280 sensor. Refer to [original example](http
 
 4-wire SPI-based interface for Pico and BMP280 sensor. Refer to [original example](https://github.com/raspberrypi/pico-examples/tree/master/pio/spi) for comparison.
 
+# [ds1302_freertos](./ds1302_freertos)
+
+Pico and DS1302 RTC interface running on FreeRTOS. Read/write command is sent through UART, same with output.
+
 # [logic_analyser](./logic_analyser)
 
 Function to sample GPIO pin(s) and record their result to be sent to user later, currently via UART with USB is in progress. Refer to [original example](https://github.com/raspberrypi/pico-examples/tree/master/pio/logic_analyser/logic_analyser.c) for comparison, mostly restructure to make setup (multiple pin groups with different data rate) and transport (data format during transfer) easier.
